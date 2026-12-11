@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: java-demo-spring-data-redis
+  # ============ Redis 连接配置 ============
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    password: redis          # 本机 Redis 配置了 requirepass redis
+    database: 0
+    timeout: 3s              # 命令超时：不是连接超时，慢命令会抛 RedisCommandTimeoutException
+    lettuce:
+      shutdown-timeout: 100ms
+      pool:
+        # 连接池参数（必须引入 commons-pool2 才生效）
+        enabled: true
+        max-active: 8         # 最大连接数，<=0 表示无限制
+        max-idle: 8           # 最大空闲连接
+        min-idle: 0           # 最小空闲连接；开启后即使空闲也会保底连接（背后是 eviction 定时任务）
+        max-wait: -1ms        # 取连接池耗尽时最大等待时间，-1 表示无限等待
+        time-between-eviction-runs: 30s
+
+server:
+  port: 8084
+
+# 缓存 TTL：见 CacheConfig，统一给缓存 key 设过期时间，避免永久脏数据
+app:
+  cache:
+    ttl-seconds: 60
+
+logging:
+  level:
+    org.springframework.data.redis: INFO
